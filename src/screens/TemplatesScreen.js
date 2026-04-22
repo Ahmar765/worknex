@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -9,57 +10,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, scale, rspacing, rfonts } from '../constants/theme';
+import LanguageHeaderButton from '../components/LanguageHeaderButton';
+import { colors, scale, shadows } from '../constants/theme';
+import useResponsiveStyles from '../hooks/useResponsiveStyles';
 
-const TABS = ['Todo', 'Contratos', 'Formularios', 'Legal', 'RRHH'];
-
-const TEMPLATES = [
-  {
-    id: '1',
-    title: 'Contrato de Prestación de Servicios Profesionales',
-    subtitle: 'Actualizado 2024',
-    price: 'Gratis',
-    priceType: 'free',
-    badge: 'Popular',
-    badgeColor: 'primary',
-    iconColor: 'blue',
-    features: [
-      'Cláusulas de confidencialidad',
-      'Honorarios y condiciones',
-      'Formatos PDF y Word',
-    ],
-    action: 'Descargar',
-  },
-  {
-    id: '2',
-    title: 'Acuerdo de No Divulgación',
-    subtitle: 'Protección de propiedad intelectual',
-    price: '5.000 CLP / 0,15 UF',
-    priceType: 'paid',
-    badge: 'Nuevo',
-    badgeColor: 'purple',
-    iconColor: 'purple',
-    features: [
-      'Vigencia personalizable (2 años)',
-      'Validez legal internacional',
-    ],
-    action: 'Adquirir',
-  },
-  {
-    id: '3',
-    title: 'Solicitud de Vacaciones',
-    subtitle: 'Formulario administrativo',
-    price: 'Gratis',
-    priceType: 'free',
-    badge: null,
-    iconColor: 'orange',
-    features: [
-      'Campos de aprobación automática',
-      'Cálculo de días restantes',
-    ],
-    action: 'Descargar',
-  },
-];
+const TAB_KEYS = ['all', 'contracts', 'forms', 'legal', 'hr'];
 
 const ICON_COLORS = {
   blue: colors.primaryLightBg,
@@ -72,22 +27,284 @@ const BADGE_STYLES = {
   purple: { bg: colors.purple, text: colors.white },
 };
 
-const PAD = 12;
+function createTemplatesStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  const columnMax = Math.min(layout.width - pad * 2, 600);
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.backgroundSoft },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: pad,
+      paddingVertical: rs.md,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: 'rgba(0, 123, 255, 0.08)',
+      ...shadows.header,
+    },
+    headerTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.logoNavy,
+      flex: 1,
+      marginRight: rs.sm,
+    },
+    headerRight: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+      flexShrink: 0,
+    },
+    langInHeader: {
+      marginRight: 0,
+    },
+    headerIcon: { padding: 4 },
+    searchBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+      marginHorizontal: pad,
+      marginTop: rs.md,
+      marginBottom: rs.md,
+      paddingHorizontal: rs.md,
+      paddingVertical: scale(12),
+      backgroundColor: colors.white,
+      borderRadius: scale(12),
+      borderWidth: 1,
+      borderColor: 'rgba(10, 28, 71, 0.06)',
+      ...shadows.input,
+      maxWidth: layout.isTablet ? layout.maxContentWidth : undefined,
+      alignSelf: layout.isTablet ? 'center' : undefined,
+      width: layout.isTablet ? '100%' : undefined,
+    },
+    searchInput: {
+      flex: 1,
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.lg,
+      color: colors.textDark,
+    },
+    subtitle: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textLight,
+      marginHorizontal: pad,
+      marginTop: 2,
+      marginBottom: rs.sm,
+    },
+    tabsScroll: { marginBottom: 0, flexGrow: 0 },
+    tabsContent: {
+      paddingHorizontal: pad,
+      paddingVertical: 0,
+      paddingTop: 0,
+      paddingBottom: rs.sm,
+      gap: rs.xs,
+      paddingRight: rs.xl,
+      alignItems: 'center',
+    },
+    tab: {
+      paddingHorizontal: scale(12),
+      paddingVertical: scale(8),
+      borderRadius: scale(12),
+      backgroundColor: colors.white,
+      borderWidth: 1,
+      borderColor: colors.greyBorder,
+    },
+    tabActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    tabText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.xs,
+      color: colors.textLight,
+    },
+    tabTextActive: { color: colors.white },
+    scroll: { flex: 1 },
+    scrollContent: {
+      flexGrow: 1,
+      paddingHorizontal: pad,
+      paddingBottom: scale(100),
+      alignItems: 'center',
+    },
+    scrollInner: {
+      width: '100%',
+      maxWidth: columnMax,
+    },
+    templateCard: {
+      width: '100%',
+      backgroundColor: colors.white,
+      borderRadius: scale(16),
+      padding: rs.lg,
+      marginBottom: rs.md,
+      borderWidth: 1,
+      borderColor: 'rgba(10, 28, 71, 0.06)',
+      ...shadows.card,
+    },
+    cardTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: rs.sm,
+    },
+    cardIcon: {
+      width: scale(44),
+      height: scale(44),
+      borderRadius: scale(12),
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    cardBadge: {
+      paddingHorizontal: rs.sm,
+      paddingVertical: scale(4),
+      borderRadius: scale(8),
+    },
+    badgeText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.xs,
+    },
+    templateTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.textDark,
+      marginBottom: 4,
+    },
+    templateSubtitle: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textLight,
+      marginBottom: rs.md,
+    },
+    templatePrice: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.textDark,
+      marginBottom: rs.md,
+    },
+    priceFree: { color: colors.primary },
+    includesTitle: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.sm,
+      color: colors.textDark,
+      marginBottom: rs.sm,
+    },
+    featureRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+      marginBottom: rs.xs,
+    },
+    featureText: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textLight,
+      flex: 1,
+    },
+    actionsRow: { flexDirection: 'row', gap: rs.md, marginTop: rs.md, flexWrap: 'wrap' },
+    previewBtn: {
+      flex: 1,
+      minWidth: scale(120),
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: rs.xs,
+      paddingVertical: scale(12),
+      borderRadius: scale(12),
+      borderWidth: 1,
+      borderColor: colors.greyBorder,
+    },
+    previewBtnText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.textDark,
+    },
+    actionBtn: {
+      flex: 1,
+      minWidth: scale(120),
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: rs.xs,
+      paddingVertical: scale(12),
+      borderRadius: scale(12),
+      backgroundColor: colors.primary,
+    },
+    actionBtnText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.white,
+    },
+    footerDisclaimer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+      padding: rs.md,
+      backgroundColor: colors.greyBorder,
+      borderRadius: scale(12),
+      marginBottom: rs.xl,
+    },
+    disclaimerText: {
+      flex: 1,
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textMuted,
+    },
+  });
+}
 
 export default function TemplatesScreen({ navigation }) {
-  const [activeTab, setActiveTab] = useState('Todo');
+  const { t } = useTranslation();
+  const { styles } = useResponsiveStyles(createTemplatesStyles);
+  const [activeTab, setActiveTab] = useState('all');
+
+  const TEMPLATES = useMemo(
+    () => [
+      {
+        id: '1',
+        title: t('templates.card1.title'),
+        subtitle: t('templates.card1.subtitle'),
+        price: t('common.free'),
+        priceType: 'free',
+        badge: t('templates.card1.badge'),
+        badgeColor: 'primary',
+        iconColor: 'blue',
+        features: [t('templates.card1.f1'), t('templates.card1.f2'), t('templates.card1.f3')],
+        actionKey: 'download',
+      },
+      {
+        id: '2',
+        title: t('templates.card2.title'),
+        subtitle: t('templates.card2.subtitle'),
+        price: t('templates.card2.price'),
+        priceType: 'paid',
+        badge: t('templates.card2.badge'),
+        badgeColor: 'purple',
+        iconColor: 'purple',
+        features: [t('templates.card2.f1'), t('templates.card2.f2')],
+        actionKey: 'buy',
+      },
+      {
+        id: '3',
+        title: t('templates.card3.title'),
+        subtitle: t('templates.card3.subtitle'),
+        price: t('common.free'),
+        priceType: 'free',
+        badge: null,
+        iconColor: 'orange',
+        features: [t('templates.card3.f1'), t('templates.card3.f2')],
+        actionKey: 'download',
+      },
+    ],
+    [t],
+  );
 
   const handlePreview = () => {
     navigation.navigate('DisclaimerModal');
   };
 
   const handleAction = (template) => {
-    if (template.action === 'Adquirir') {
-      navigation.navigate('DisclaimerModal');
-      // After disclaimer, could navigate to ConfirmPurchase
-    } else {
-      navigation.navigate('DisclaimerModal');
-    }
+    navigation.navigate('DisclaimerModal');
   };
 
   const handleAcquire = (template) => {
@@ -97,24 +314,27 @@ export default function TemplatesScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Plantillas Worknex</Text>
-        <TouchableOpacity style={styles.headerIcon}>
-          <Ionicons name="options-outline" size={scale(24)} color={colors.textDark} />
-        </TouchableOpacity>
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {t('templates.pageTitle')}
+        </Text>
+        <View style={styles.headerRight}>
+          <LanguageHeaderButton style={styles.langInHeader} />
+          <TouchableOpacity style={styles.headerIcon}>
+            <Ionicons name="options-outline" size={scale(24)} color={colors.textDark} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.searchBar}>
         <Ionicons name="search" size={scale(20)} color={colors.textMuted} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Buscar contratos o formularios..."
+          placeholder={t('templates.searchPlaceholder')}
           placeholderTextColor={colors.textMuted}
         />
       </View>
 
-      <Text style={styles.subtitle}>
-        Descarga documentos legales y plantillas listas para usar.
-      </Text>
+      <Text style={styles.subtitle}>{t('templates.intro')}</Text>
 
       <ScrollView
         horizontal
@@ -122,13 +342,15 @@ export default function TemplatesScreen({ navigation }) {
         style={styles.tabsScroll}
         contentContainerStyle={styles.tabsContent}
       >
-        {TABS.map((tab) => (
+        {TAB_KEYS.map((tabKey) => (
           <TouchableOpacity
-            key={tab}
-            style={[styles.tab, activeTab === tab && styles.tabActive]}
-            onPress={() => setActiveTab(tab)}
+            key={tabKey}
+            style={[styles.tab, activeTab === tabKey && styles.tabActive]}
+            onPress={() => setActiveTab(tabKey)}
           >
-            <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>{tab}</Text>
+            <Text style={[styles.tabText, activeTab === tabKey && styles.tabTextActive]}>
+              {t(`templates.tabs.${tabKey}`)}
+            </Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -138,31 +360,32 @@ export default function TemplatesScreen({ navigation }) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {TEMPLATES.map((t) => (
-          <View key={t.id} style={styles.templateCard}>
+        <View style={styles.scrollInner}>
+        {TEMPLATES.map((template) => (
+          <View key={template.id} style={styles.templateCard}>
             <View style={styles.cardTop}>
-              <View style={[styles.cardIcon, { backgroundColor: ICON_COLORS[t.iconColor] }]}>
+              <View style={[styles.cardIcon, { backgroundColor: ICON_COLORS[template.iconColor] }]}>
                 <Ionicons
-                  name={t.iconColor === 'purple' ? 'shield-checkmark' : t.iconColor === 'orange' ? 'folder-open' : 'document-text'}
+                  name={template.iconColor === 'purple' ? 'shield-checkmark' : template.iconColor === 'orange' ? 'folder-open' : 'document-text'}
                   size={scale(24)}
-                  color={t.iconColor === 'blue' ? colors.primary : t.iconColor === 'purple' ? colors.purple : colors.orange}
+                  color={template.iconColor === 'blue' ? colors.primary : template.iconColor === 'purple' ? colors.purple : colors.orange}
                 />
               </View>
-              {t.badge && (
-                <View style={[styles.cardBadge, { backgroundColor: BADGE_STYLES[t.badgeColor]?.bg || colors.primaryLightBg }]}>
-                  <Text style={[styles.badgeText, { color: BADGE_STYLES[t.badgeColor]?.text || colors.primary }]}>
-                    {t.badge}
+              {template.badge && (
+                <View style={[styles.cardBadge, { backgroundColor: BADGE_STYLES[template.badgeColor]?.bg || colors.primaryLightBg }]}>
+                  <Text style={[styles.badgeText, { color: BADGE_STYLES[template.badgeColor]?.text || colors.primary }]}>
+                    {template.badge}
                   </Text>
                 </View>
               )}
             </View>
-            <Text style={styles.templateTitle}>{t.title}</Text>
-            <Text style={styles.templateSubtitle}>{t.subtitle}</Text>
-            <Text style={[styles.templatePrice, t.priceType === 'free' && styles.priceFree]}>
-              {t.price}
+            <Text style={styles.templateTitle}>{template.title}</Text>
+            <Text style={styles.templateSubtitle}>{template.subtitle}</Text>
+            <Text style={[styles.templatePrice, template.priceType === 'free' && styles.priceFree]}>
+              {template.price}
             </Text>
-            <Text style={styles.includesTitle}>Lo que incluye</Text>
-            {t.features.map((f, i) => (
+            <Text style={styles.includesTitle}>{t('templates.includes')}</Text>
+            {template.features.map((f, i) => (
               <View key={i} style={styles.featureRow}>
                 <Ionicons name="checkmark-circle" size={scale(18)} color={colors.primary} />
                 <Text style={styles.featureText}>{f}</Text>
@@ -171,18 +394,20 @@ export default function TemplatesScreen({ navigation }) {
             <View style={styles.actionsRow}>
               <TouchableOpacity style={styles.previewBtn} onPress={handlePreview}>
                 <Ionicons name="eye-outline" size={scale(18)} color={colors.textDark} />
-                <Text style={styles.previewBtnText}>Vista Previa</Text>
+                <Text style={styles.previewBtnText}>{t('templates.preview')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.actionBtn}
-                onPress={() => (t.action === 'Adquirir' ? handleAcquire(t) : handleAction(t))}
+                onPress={() => (template.actionKey === 'buy' ? handleAcquire(template) : handleAction(template))}
               >
                 <Ionicons
-                  name={t.action === 'Adquirir' ? 'bag-outline' : 'download-outline'}
+                  name={template.actionKey === 'buy' ? 'bag-outline' : 'download-outline'}
                   size={scale(18)}
                   color={colors.white}
                 />
-                <Text style={styles.actionBtnText}>{t.action}</Text>
+                <Text style={styles.actionBtnText}>
+                  {template.actionKey === 'buy' ? t('common.buy') : t('common.download')}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -190,210 +415,10 @@ export default function TemplatesScreen({ navigation }) {
 
         <View style={styles.footerDisclaimer}>
           <Ionicons name="information-circle-outline" size={scale(20)} color={colors.textMuted} />
-          <Text style={styles.disclaimerText}>
-            Las plantillas son referenciales y no constituyen asesoría legal.
-          </Text>
+          <Text style={styles.disclaimerText}>{t('templates.disclaimer')}</Text>
+        </View>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: PAD,
-    paddingVertical: rspacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.greyBorder,
-  },
-  headerTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.xl,
-    color: colors.textDark,
-    flex: 1,
-  },
-  headerIcon: { padding: 4 },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rspacing.sm,
-    marginHorizontal: PAD,
-    marginTop: rspacing.sm,
-    marginBottom: rspacing.md,
-    paddingHorizontal: rspacing.md,
-    paddingVertical: rspacing.sm,
-    backgroundColor: colors.greyBorder,
-    borderRadius: scale(12),
-  },
-  searchInput: {
-    flex: 1,
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.lg,
-    color: colors.textDark,
-  },
-  subtitle: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.sm,
-    color: colors.textLight,
-    marginHorizontal: PAD,
-    marginTop: 2,
-    marginBottom: 2,
-  },
-  tabsScroll: { marginBottom: 0, flexGrow: 0 },
-  tabsContent: {
-    paddingHorizontal: PAD,
-    paddingVertical: 0,
-    paddingTop: 0,
-    paddingBottom: 0,
-    gap: rspacing.xs,
-    paddingRight: rspacing.xl,
-    alignItems: 'center',
-  },
-  tab: {
-    paddingHorizontal: scale(6),
-    paddingVertical: scale(4),
-    borderRadius: scale(12),
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-  },
-  tabActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    paddingVertical: scale(10),
-  },
-  tabText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.xs,
-    color: colors.textLight,
-  },
-  tabTextActive: { color: colors.white },
-  scroll: { flex: 1 },
-  scrollContent: {
-    paddingHorizontal: PAD,
-    paddingBottom: scale(100),
-  },
-  templateCard: {
-    width: '100%',
-    backgroundColor: colors.white,
-    borderRadius: scale(16),
-    padding: rspacing.lg,
-    marginBottom: rspacing.lg,
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  cardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: rspacing.sm,
-  },
-  cardIcon: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: scale(10),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardBadge: {
-    paddingHorizontal: rspacing.sm,
-    paddingVertical: scale(4),
-    borderRadius: scale(8),
-  },
-  badgeText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.xs,
-  },
-  templateTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.lg,
-    color: colors.textDark,
-    marginBottom: 4,
-  },
-  templateSubtitle: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.sm,
-    color: colors.textLight,
-    marginBottom: rspacing.sm,
-  },
-  templatePrice: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-    marginBottom: rspacing.md,
-  },
-  priceFree: { color: colors.primary },
-  includesTitle: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.sm,
-    color: colors.textDark,
-    marginBottom: rspacing.sm,
-  },
-  featureRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rspacing.sm,
-    marginBottom: rspacing.xs,
-  },
-  featureText: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.sm,
-    color: colors.textLight,
-    flex: 1,
-  },
-  actionsRow: { flexDirection: 'row', gap: rspacing.md, marginTop: rspacing.md },
-  previewBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: rspacing.xs,
-    paddingVertical: rspacing.sm,
-    borderRadius: scale(12),
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-  },
-  previewBtnText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-  },
-  actionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: rspacing.xs,
-    paddingVertical: rspacing.sm,
-    borderRadius: scale(12),
-    backgroundColor: colors.primary,
-  },
-  actionBtnText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.white,
-  },
-  footerDisclaimer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rspacing.sm,
-    padding: rspacing.md,
-    backgroundColor: colors.greyBorder,
-    borderRadius: scale(12),
-    marginBottom: rspacing.xl,
-  },
-  disclaimerText: {
-    flex: 1,
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.sm,
-    color: colors.textMuted,
-  },
-});

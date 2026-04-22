@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -9,31 +10,174 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ActionButton from '../components/ActionButton';
-import { colors, rspacing } from '../constants/theme';
+import { colors, scale } from '../constants/theme';
+import useResponsiveStyles from '../hooks/useResponsiveStyles';
 
-const STEPS = [
-  {
-    id: 'representative',
-    title: 'Representante Legal',
-    status: 'completed',
-    subtitle: 'ID + Selfie Completado',
-    icon: 'person-outline',
-  },
-  {
-    id: 'rut',
-    title: 'RUT de la Empresa',
-    status: 'pending',
-    icon: 'business-outline',
-  },
-  {
-    id: 'deed',
-    title: 'Escritura de Constitución',
-    status: 'pending',
-    icon: 'document-text-outline',
-  },
-];
+function createCompanyVerificationStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  const columnMax = Math.min(layout.width - pad * 2, 600);
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: pad,
+      paddingVertical: rs.lg,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.greyBorder,
+    },
+    headerTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.lg,
+      color: colors.textDark,
+      marginLeft: rs.md,
+    },
+    content: {
+      flex: 1,
+    },
+    contentContainer: {
+      flexGrow: 1,
+      alignItems: 'center',
+      paddingTop: rs.lg,
+      paddingBottom: scale(40),
+    },
+    scrollColumn: { width: '100%', maxWidth: columnMax, alignSelf: 'center' },
+    title: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xxl,
+      color: colors.textDark,
+      marginBottom: rs.sm,
+    },
+    subtitle: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textLight,
+      lineHeight: scale(24),
+      marginBottom: rs.lg,
+    },
+    progressSection: {
+      marginBottom: rs.lg,
+    },
+    progressBar: {
+      height: scale(6),
+      backgroundColor: colors.greyBorder,
+      borderRadius: scale(3),
+      marginBottom: rs.sm,
+      overflow: 'hidden',
+    },
+    progressFill: {
+      width: '33%',
+      height: '100%',
+      backgroundColor: colors.primary,
+      borderRadius: scale(3),
+    },
+    progressText: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textMuted,
+    },
+    stepCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.white,
+      borderRadius: scale(12),
+      padding: rs.md,
+      marginBottom: rs.sm,
+      borderWidth: 1,
+      borderColor: colors.greyBorder,
+    },
+    stepLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+    },
+    stepIcon: {
+      width: scale(48),
+      height: scale(48),
+      borderRadius: scale(24),
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: rs.md,
+    },
+    stepIconCompleted: {
+      backgroundColor: colors.green,
+    },
+    stepIconPending: {
+      backgroundColor: colors.greyLight,
+    },
+    stepText: {
+      flex: 1,
+    },
+    stepTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.md,
+      color: colors.textDark,
+      marginBottom: scale(2),
+    },
+    stepSubtitle: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.xs,
+      color: colors.textLight,
+      marginBottom: scale(2),
+    },
+    stepStatus: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.xs,
+    },
+    stepStatusCompleted: {
+      color: colors.green,
+    },
+    stepStatusPending: {
+      color: colors.textMuted,
+    },
+    submitButton: {
+      width: '100%',
+      marginTop: rs.lg,
+      marginBottom: rs.md,
+    },
+    securityNote: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.xs,
+      color: colors.textMuted,
+      textAlign: 'center',
+    },
+  });
+}
 
 export default function CompanyVerificationScreen({ navigation }) {
+  const { t } = useTranslation();
+  const { styles } = useResponsiveStyles(createCompanyVerificationStyles);
+  const STEPS = useMemo(
+    () => [
+      {
+        id: 'representative',
+        title: t('verificationCompany.representative'),
+        status: 'completed',
+        subtitle: t('verificationCompany.repSubtitle'),
+        icon: 'person-outline',
+      },
+      {
+        id: 'rut',
+        title: t('verificationCompany.companyRut'),
+        status: 'pending',
+        icon: 'business-outline',
+      },
+      {
+        id: 'deed',
+        title: t('verificationCompany.deed'),
+        status: 'pending',
+        icon: 'document-text-outline',
+      },
+    ],
+    [t],
+  );
+
   const handleSubmit = () => {
     navigation.replace('ValidationInProgress', { mode: 'client' });
   };
@@ -42,9 +186,9 @@ export default function CompanyVerificationScreen({ navigation }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={colors.textDark} />
+          <Ionicons name="chevron-back" size={scale(24)} color={colors.textDark} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Verificación de Empresa</Text>
+        <Text style={styles.headerTitle}>{t('verificationCompany.headerTitle')}</Text>
       </View>
 
       <ScrollView
@@ -52,208 +196,80 @@ export default function CompanyVerificationScreen({ navigation }) {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>Datos de la Empresa</Text>
-        <Text style={styles.subtitle}>
-          Operar como empresa en WORKNEX requiere validación de documentación
-          legal.
-        </Text>
+        <View style={styles.scrollColumn}>
+          <Text style={styles.title}>{t('verificationCompany.title')}</Text>
+          <Text style={styles.subtitle}>{t('verificationCompany.subtitle')}</Text>
 
-        <View style={styles.progressBar}>
-          <View style={styles.progressFill} />
-          <Text style={styles.progressText}>Tu progreso 1/3 completado</Text>
-        </View>
+          <View style={styles.progressSection}>
+            <View style={styles.progressBar}>
+              <View style={styles.progressFill} />
+            </View>
+            <Text style={styles.progressText}>{t('verificationCompany.progress')}</Text>
+          </View>
 
-        {STEPS.map((step) => (
-          <TouchableOpacity
-            key={step.id}
-            style={styles.stepCard}
-            activeOpacity={0.8}
-          >
-            <View style={styles.stepLeft}>
-              <View
-                style={[
-                  styles.stepIcon,
-                  step.status === 'completed'
-                    ? styles.stepIconCompleted
-                    : styles.stepIconPending,
-                ]}
-              >
-                {step.status === 'completed' ? (
-                  <Ionicons name="checkmark" size={24} color={colors.white} />
-                ) : (
-                  <Ionicons
-                    name={step.icon}
-                    size={24}
-                    color={colors.textMuted}
-                  />
-                )}
-              </View>
-              <View style={styles.stepText}>
-                <Text style={styles.stepTitle}>{step.title}</Text>
-                {step.subtitle && (
-                  <Text style={styles.stepSubtitle}>{step.subtitle}</Text>
-                )}
-                <Text
+          {STEPS.map((step) => (
+            <TouchableOpacity
+              key={step.id}
+              style={styles.stepCard}
+              activeOpacity={0.8}
+            >
+              <View style={styles.stepLeft}>
+                <View
                   style={[
-                    styles.stepStatus,
+                    styles.stepIcon,
                     step.status === 'completed'
-                      ? styles.stepStatusCompleted
-                      : styles.stepStatusPending,
+                      ? styles.stepIconCompleted
+                      : styles.stepIconPending,
                   ]}
                 >
-                  {step.status === 'completed'
-                    ? 'ID + Selfie Completado'
-                    : 'PENDIENTE'}
-                </Text>
+                  {step.status === 'completed' ? (
+                    <Ionicons name="checkmark" size={scale(24)} color={colors.white} />
+                  ) : (
+                    <Ionicons
+                      name={step.icon}
+                      size={scale(24)}
+                      color={colors.textMuted}
+                    />
+                  )}
+                </View>
+                <View style={styles.stepText}>
+                  <Text style={styles.stepTitle}>{step.title}</Text>
+                  {step.subtitle && (
+                    <Text style={styles.stepSubtitle}>{step.subtitle}</Text>
+                  )}
+                  <Text
+                    style={[
+                      styles.stepStatus,
+                      step.status === 'completed'
+                        ? styles.stepStatusCompleted
+                        : styles.stepStatusPending,
+                    ]}
+                  >
+                    {step.status === 'completed'
+                      ? t('verificationCompany.statusLineDone')
+                      : t('verificationCompany.statusPending')}
+                  </Text>
+                </View>
               </View>
-            </View>
-            {step.status === 'pending' && (
-              <Ionicons
-                name="chevron-forward"
-                size={20}
-                color={colors.textMuted}
-              />
-            )}
-          </TouchableOpacity>
-        ))}
+              {step.status === 'pending' && (
+                <Ionicons
+                  name="chevron-forward"
+                  size={scale(20)}
+                  color={colors.textMuted}
+                />
+              )}
+            </TouchableOpacity>
+          ))}
 
-        <ActionButton
-          title="Enviar Solicitud ➢"
-          onPress={handleSubmit}
-          style={styles.submitButton}
-        />
+          <ActionButton
+            title={t('verificationCompany.submit')}
+            onPress={handleSubmit}
+            style={styles.submitButton}
+          />
 
-        <Text style={styles.securityNote}>
-          Tus datos están encriptados y seguros
-        </Text>
+          <Text style={styles.securityNote}>{t('common.securityNote')}</Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: rspacing.screen,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.greyBorder,
-  },
-  headerTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 18,
-    color: colors.textDark,
-    marginLeft: 16,
-  },
-  content: {
-    flex: 1,
-  },
-  contentContainer: {
-    paddingHorizontal: rspacing.screen,
-    paddingTop: 24,
-    paddingBottom: 40,
-  },
-  title: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 22,
-    color: colors.textDark,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 16,
-    color: colors.textLight,
-    lineHeight: 24,
-    marginBottom: 24,
-  },
-  progressBar: {
-    height: 6,
-    backgroundColor: colors.greyBorder,
-    borderRadius: 3,
-    marginBottom: 8,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    width: '33%',
-    height: '100%',
-    backgroundColor: colors.primary,
-    borderRadius: 3,
-  },
-  progressText: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 14,
-    color: colors.textMuted,
-    marginBottom: 24,
-  },
-  stepCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-  },
-  stepLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  stepIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  stepIconCompleted: {
-    backgroundColor: colors.green,
-  },
-  stepIconPending: {
-    backgroundColor: colors.greyLight,
-  },
-  stepText: {
-    flex: 1,
-  },
-  stepTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 16,
-    color: colors.textDark,
-    marginBottom: 2,
-  },
-  stepSubtitle: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 12,
-    color: colors.textLight,
-    marginBottom: 2,
-  },
-  stepStatus: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: 12,
-  },
-  stepStatusCompleted: {
-    color: colors.green,
-  },
-  stepStatusPending: {
-    color: colors.textMuted,
-  },
-  submitButton: {
-    width: '100%',
-    marginTop: 24,
-    marginBottom: 16,
-  },
-  securityNote: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 12,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-});

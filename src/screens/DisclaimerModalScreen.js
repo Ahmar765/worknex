@@ -1,17 +1,83 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
   StyleSheet,
   Modal,
-  TouchableOpacity,
   Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ActionButton from '../components/ActionButton';
-import { colors, rspacing, rfonts, scale } from '../constants/theme';
+import { colors, scale } from '../constants/theme';
+import useResponsiveStyles from '../hooks/useResponsiveStyles';
+
+function createDisclaimerModalStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  const columnMax = Math.min(layout.width - pad * 2, 600);
+  const modalMax = Math.min(columnMax, scale(400));
+  return StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: rs.lg,
+    },
+    backdrop: {
+      ...StyleSheet.absoluteFillObject,
+    },
+    modal: {
+      backgroundColor: colors.white,
+      borderRadius: scale(20),
+      padding: rs.xl,
+      width: '100%',
+      maxWidth: modalMax,
+      alignItems: 'center',
+    },
+    iconWrap: {
+      position: 'relative',
+      marginBottom: rs.lg,
+    },
+    exclamationBadge: {
+      position: 'absolute',
+      bottom: scale(-4),
+      right: scale(-8),
+      width: scale(24),
+      height: scale(24),
+      borderRadius: scale(12),
+      backgroundColor: colors.orange,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    exclamationText: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.lg,
+      color: colors.white,
+    },
+    title: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.textDark,
+      marginBottom: rs.md,
+      textAlign: 'center',
+    },
+    message: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textLight,
+      textAlign: 'center',
+      lineHeight: scale(22),
+      marginBottom: rs.xl,
+    },
+  });
+}
 
 export default function DisclaimerModalScreen({ navigation }) {
+  const { t } = useTranslation();
+  const { styles } = useResponsiveStyles(createDisclaimerModalStyles);
   const onAccept = () => navigation.goBack();
 
   return (
@@ -20,78 +86,16 @@ export default function DisclaimerModalScreen({ navigation }) {
         <Pressable style={styles.backdrop} onPress={onAccept} />
         <View style={styles.modal}>
           <View style={styles.iconWrap}>
-            <Ionicons name="shield-checkmark" size={48} color={colors.primary} />
+            <Ionicons name="shield-checkmark" size={scale(48)} color={colors.primary} />
             <View style={styles.exclamationBadge}>
               <Text style={styles.exclamationText}>!</Text>
             </View>
           </View>
-          <Text style={styles.title}>Descargo de Responsabilidad</Text>
-          <Text style={styles.message}>
-            Este documento es una plantilla referencial y no constituye asesoría
-            legal. Los modelos disponibles en WORKNEX son formatos estandarizados
-            destinados a la orientación general. Recomendamos revisar, adaptar y
-            validar su contenido con un profesional calificado antes de su uso
-            oficial o presentación ante terceros.
-          </Text>
-          <ActionButton title="Entendido" onPress={onAccept} />
+          <Text style={styles.title}>{t('disclaimerModal.title')}</Text>
+          <Text style={styles.message}>{t('disclaimerModal.message')}</Text>
+          <ActionButton title={t('disclaimerModal.understood')} onPress={onAccept} />
         </View>
       </View>
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: rspacing.lg,
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  modal: {
-    backgroundColor: colors.white,
-    borderRadius: scale(20),
-    padding: rspacing.xl,
-    width: '100%',
-    maxWidth: 400,
-    alignItems: 'center',
-  },
-  iconWrap: {
-    position: 'relative',
-    marginBottom: rspacing.lg,
-  },
-  exclamationBadge: {
-    position: 'absolute',
-    bottom: -4,
-    right: -8,
-    width: scale(24),
-    height: scale(24),
-    borderRadius: scale(12),
-    backgroundColor: colors.orange,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  exclamationText: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.lg,
-    color: colors.white,
-  },
-  title: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.xl,
-    color: colors.textDark,
-    marginBottom: rspacing.md,
-    textAlign: 'center',
-  },
-  message: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.md,
-    color: colors.textLight,
-    textAlign: 'center',
-    lineHeight: scale(22),
-    marginBottom: rspacing.xl,
-  },
-});

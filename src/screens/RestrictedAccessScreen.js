@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -8,9 +9,95 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../constants/theme';
+import { colors, scale } from '../constants/theme';
+import useResponsiveStyles from '../hooks/useResponsiveStyles';
+
+function createStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  const modalMax = Math.min(layout.width - pad * 2, layout.maxContentWidth + pad);
+  return StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: pad,
+    },
+    modal: {
+      backgroundColor: colors.white,
+      borderRadius: scale(20),
+      padding: rs.xl,
+      width: '100%',
+      maxWidth: modalMax,
+      alignItems: 'center',
+    },
+    iconWrapper: {
+      width: scale(72),
+      height: scale(72),
+      borderRadius: scale(36),
+      backgroundColor: colors.primaryLightBg,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: rs.lg,
+    },
+    title: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.textDark,
+      marginBottom: rs.sm,
+      textAlign: 'center',
+    },
+    message: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textLight,
+      lineHeight: scale(22),
+      textAlign: 'center',
+      marginBottom: rs.lg,
+    },
+    button: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: rs.sm,
+      width: '100%',
+      paddingVertical: rs.md,
+      backgroundColor: colors.primary,
+      borderRadius: scale(12),
+      marginBottom: rs.lg,
+    },
+    buttonText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.lg,
+      color: colors.white,
+    },
+    linkText: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textLight,
+      marginBottom: rs.lg,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+    },
+    footerText: {
+      flex: 1,
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textMuted,
+      textAlign: 'center',
+    },
+  });
+}
 
 export default function RestrictedAccessScreen({ visible, onVerify, onDismiss }) {
+  const { t } = useTranslation();
+  const { styles } = useResponsiveStyles(createStyles);
+
   return (
     <Modal
       visible={visible}
@@ -23,30 +110,23 @@ export default function RestrictedAccessScreen({ visible, onVerify, onDismiss })
           <TouchableWithoutFeedback>
             <View style={styles.modal}>
               <View style={styles.iconWrapper}>
-                <Ionicons name="lock-closed" size={40} color={colors.primary} />
+                <Ionicons name="lock-closed" size={scale(40)} color={colors.primary} />
               </View>
-              <Text style={styles.title}>Acceso Restringido</Text>
-              <Text style={styles.message}>
-                Para proteger la seguridad y calidad de WORKNEX, necesitamos
-                verificar tu identidad antes de mostrar la información completa
-                y los detalles de las propuestas.
-              </Text>
+              <Text style={styles.title}>{t('restrictedAccess.title')}</Text>
+              <Text style={styles.message}>{t('restrictedAccess.message')}</Text>
 
               <TouchableOpacity style={styles.button} onPress={onVerify}>
-                <Text style={styles.buttonText}>Verificar ahora</Text>
-                <Ionicons name="arrow-forward" size={18} color={colors.white} />
+                <Text style={styles.buttonText}>{t('restrictedAccess.verifyNow')}</Text>
+                <Ionicons name="arrow-forward" size={scale(18)} color={colors.white} />
               </TouchableOpacity>
 
               <TouchableOpacity onPress={onDismiss}>
-                <Text style={styles.linkText}>Volver al Dashboard</Text>
+                <Text style={styles.linkText}>{t('restrictedAccess.backDashboard')}</Text>
               </TouchableOpacity>
 
               <View style={styles.footerRow}>
-                <Ionicons name="shield-checkmark" size={14} color={colors.textMuted} />
-                <Text style={styles.footerText}>
-                  Tus datos están protegidos y no serán compartidos sin tu
-                  consentimiento.
-                </Text>
+                <Ionicons name="shield-checkmark" size={scale(14)} color={colors.textMuted} />
+                <Text style={styles.footerText}>{t('restrictedAccess.footer')}</Text>
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -55,79 +135,3 @@ export default function RestrictedAccessScreen({ visible, onVerify, onDismiss })
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  modal: {
-    backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 32,
-    width: '100%',
-    maxWidth: 360,
-    alignItems: 'center',
-  },
-  iconWrapper: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primaryLightBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-  },
-  title: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 20,
-    color: colors.textDark,
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  message: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 14,
-    color: colors.textLight,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    width: '100%',
-    paddingVertical: 16,
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    marginBottom: 20,
-  },
-  buttonText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: 16,
-    color: colors.white,
-  },
-  linkText: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 14,
-    color: colors.textLight,
-    marginBottom: 24,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  footerText: {
-    flex: 1,
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 12,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-});

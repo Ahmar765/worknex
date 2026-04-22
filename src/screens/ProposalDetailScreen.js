@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -8,9 +9,46 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import RestrictedAccessScreen from './RestrictedAccessScreen';
-import { colors, rspacing } from '../constants/theme';
+import { colors, scale } from '../constants/theme';
+import useResponsiveStyles from '../hooks/useResponsiveStyles';
+
+function createProposalDetailStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: pad,
+      paddingVertical: rs.lg,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.greyBorder,
+    },
+    headerTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.lg,
+      color: colors.textDark,
+      marginLeft: rs.md,
+      flex: 1,
+    },
+    placeholder: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    placeholderText: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textMuted,
+    },
+  });
+}
 
 export default function ProposalDetailScreen({ navigation, route }) {
+  const { t } = useTranslation();
+  const { styles } = useResponsiveStyles(createProposalDetailStyles);
   const [showRestricted, setShowRestricted] = useState(true);
   const proposalId = route?.params?.proposalId || '2049';
 
@@ -28,16 +66,16 @@ export default function ProposalDetailScreen({ navigation, route }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={colors.textDark} />
+          <Ionicons name="chevron-back" size={scale(24)} color={colors.textDark} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Propuesta #{proposalId}</Text>
+        <Text style={styles.headerTitle}>{t('proposalDetail.title', { id: proposalId })}</Text>
         <TouchableOpacity>
-          <Ionicons name="ellipsis-vertical" size={24} color={colors.textDark} />
+          <Ionicons name="ellipsis-vertical" size={scale(24)} color={colors.textDark} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.placeholder}>
-        <Text style={styles.placeholderText}>Contenido de la propuesta</Text>
+        <Text style={styles.placeholderText}>{t('proposalDetail.placeholder')}</Text>
       </View>
 
       <RestrictedAccessScreen
@@ -48,32 +86,3 @@ export default function ProposalDetailScreen({ navigation, route }) {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: rspacing.screen,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.greyBorder,
-  },
-  headerTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 18,
-    color: colors.textDark,
-    marginLeft: 16,
-    flex: 1,
-  },
-  placeholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  placeholderText: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 16,
-    color: colors.textMuted,
-  },
-});

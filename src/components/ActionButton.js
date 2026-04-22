@@ -1,11 +1,13 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { colors, rspacing, rfonts, scale } from '../constants/theme';
+import { colors, rspacing, rfonts, scale, shadows } from '../constants/theme';
 
 const variants = {
   primary: {
     backgroundColor: colors.primary,
     textColor: colors.white,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
   },
   secondary: {
     backgroundColor: colors.white,
@@ -30,6 +32,7 @@ export default function ActionButton({
   style,
 }) {
   const variantStyle = variants[variant] || variants.primary;
+  const isPrimary = variant === 'primary';
   return (
     <TouchableOpacity
       style={[
@@ -39,10 +42,11 @@ export default function ActionButton({
           borderWidth: variantStyle.borderWidth || 0,
           borderColor: variantStyle.borderColor,
         },
+        isPrimary && shadows.button,
         style,
       ]}
       onPress={onPress}
-      activeOpacity={0.8}
+      activeOpacity={0.85}
     >
       <Text style={[styles.text, { color: variantStyle.textColor }]}>
         {title}
@@ -53,15 +57,16 @@ export default function ActionButton({
 
 const styles = StyleSheet.create({
   button: {
-    paddingVertical: rspacing.md,
+    paddingVertical: scale(12),
     paddingHorizontal: rspacing.xl,
-    borderRadius: scale(12),
+    borderRadius: scale(14),
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: scale(52),
+    minHeight: scale(48),
   },
   text: {
     fontFamily: 'Quicksand_600SemiBold',
     fontSize: rfonts.lg,
+    letterSpacing: 0.2,
   },
 });

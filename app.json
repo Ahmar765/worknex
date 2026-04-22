@@ -4,26 +4,42 @@
     "slug": "Worknex",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/worknex-5.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/worknex-5.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#000000"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.worknex.app",
+      "softwareKeyboardLayoutMode": "pan",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/worknex-5.png"
       }
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "86ffef82-dc54-44d8-aeda-261fc4373628"
+      }
+    },
+    "owner": "mahmar_12",
+    "plugins": [
+      "./plugins/withAsyncStorageMavenRepo.js",
+      [
+        "expo-navigation-bar",
+        {
+          "backgroundColor": "#001744",
+          "barStyle": "light"
+        }
+      ]
+    ]
   }
 }

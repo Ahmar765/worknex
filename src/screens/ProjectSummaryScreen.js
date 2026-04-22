@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -10,11 +11,184 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ActionButton from '../components/ActionButton';
-import { colors, rspacing, rfonts, scale } from '../constants/theme';
+import { colors, scale } from '../constants/theme';
+import useResponsiveStyles from '../hooks/useResponsiveStyles';
 
-const DELIVERABLES = ['Diseño UX/UI', 'Prototipo interactivo', '2 Revisiones'];
+function createProjectSummaryStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  const columnMax = Math.min(layout.width - pad * 2, 600);
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: 'flex-end',
+    },
+    backdrop: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+    },
+    modal: {
+      backgroundColor: colors.white,
+      borderTopLeftRadius: scale(24),
+      borderTopRightRadius: scale(24),
+      width: '100%',
+      maxHeight: '85%',
+      shadowColor: colors.black,
+      shadowOffset: { width: 0, height: scale(-4) },
+      shadowOpacity: 0.15,
+      shadowRadius: scale(12),
+      elevation: 8,
+    },
+    dragHandle: {
+      width: scale(40),
+      height: scale(4),
+      borderRadius: scale(2),
+      backgroundColor: colors.greyLight,
+      alignSelf: 'center',
+      marginTop: rs.sm + scale(4),
+      marginBottom: rs.sm,
+    },
+    header: {
+      paddingHorizontal: pad,
+      paddingVertical: scale(20),
+      borderBottomWidth: 1,
+      borderBottomColor: colors.greyBorder,
+    },
+    headerTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.textDark,
+      textAlign: 'center',
+    },
+    scroll: { flex: 1 },
+    scrollContent: {
+      flexGrow: 1,
+      alignItems: 'center',
+      paddingVertical: rs.lg,
+    },
+    scrollColumn: { width: '100%', maxWidth: columnMax, alignSelf: 'center', paddingHorizontal: rs.lg },
+    sectionTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.md,
+      color: colors.textDark,
+      marginBottom: rs.sm + scale(4),
+    },
+    deliverablesRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: rs.sm,
+      marginBottom: rs.lg,
+    },
+    deliverableTag: {
+      paddingHorizontal: scale(14),
+      paddingVertical: rs.sm,
+      borderRadius: scale(20),
+      backgroundColor: colors.greyBorder,
+    },
+    deliverableText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: scale(13),
+      color: colors.textDark,
+    },
+    summarySection: {
+      marginBottom: scale(20),
+    },
+    summaryRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: rs.sm + scale(4),
+    },
+    summaryLabel: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textLight,
+    },
+    summaryLabelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: scale(6),
+    },
+    summaryValue: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.textDark,
+    },
+    summaryValueGreen: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.green,
+    },
+    totalRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingVertical: rs.md,
+      borderTopWidth: 1,
+      borderTopColor: colors.greyBorder,
+      marginBottom: rs.sm + scale(4),
+    },
+    totalLabel: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.lg,
+      color: colors.textDark,
+    },
+    totalValue: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.primary,
+    },
+    guaranteeBanner: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: rs.sm + scale(4),
+      backgroundColor: colors.greyBorder,
+      borderRadius: scale(12),
+      padding: rs.md,
+      marginTop: rs.sm,
+    },
+    guaranteeText: {
+      flex: 1,
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textLight,
+      lineHeight: scale(18),
+    },
+    guaranteeBold: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.sm,
+      color: colors.primary,
+    },
+    footer: {
+      padding: rs.lg,
+      paddingTop: rs.md,
+      paddingBottom: Platform.OS === 'ios' ? scale(34) : rs.lg,
+      borderTopWidth: 1,
+      borderTopColor: colors.greyBorder,
+    },
+    cancelBtn: {
+      alignItems: 'center',
+      paddingVertical: rs.md,
+      marginTop: rs.sm,
+    },
+    cancelText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.textDark,
+    },
+  });
+}
 
 export default function ProjectSummaryScreen({ navigation }) {
+  const { t } = useTranslation();
+  const { styles } = useResponsiveStyles(createProjectSummaryStyles);
+
+  const deliverables = useMemo(
+    () => [t('projectSummary.d1'), t('projectSummary.d2'), t('projectSummary.d3')],
+    [t],
+  );
+
   const handleConfirm = () => {
     navigation.navigate('ServiceOrder', { orderId: 'WX-9821' });
   };
@@ -25,7 +199,7 @@ export default function ProjectSummaryScreen({ navigation }) {
       <View style={styles.modal}>
         <View style={styles.dragHandle} />
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Resumen del Proyecto</Text>
+          <Text style={styles.headerTitle}>{t('projectSummary.title')}</Text>
         </View>
 
         <ScrollView
@@ -33,211 +207,58 @@ export default function ProjectSummaryScreen({ navigation }) {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.sectionTitle}>Entregables incluidos:</Text>
-          <View style={styles.deliverablesRow}>
-            {DELIVERABLES.map((d, i) => (
-              <View key={i} style={styles.deliverableTag}>
-                <Text style={styles.deliverableText}>{d}</Text>
-              </View>
-            ))}
-          </View>
+          <View style={styles.scrollColumn}>
+            <Text style={styles.sectionTitle}>{t('projectSummary.deliverablesTitle')}</Text>
+            <View style={styles.deliverablesRow}>
+              {deliverables.map((d, i) => (
+                <View key={i} style={styles.deliverableTag}>
+                  <Text style={styles.deliverableText}>{d}</Text>
+                </View>
+              ))}
+            </View>
 
-          <View style={styles.summarySection}>
+            <View style={styles.summarySection}>
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Monto Acordado</Text>
+                <Text style={styles.summaryLabel}>{t('projectSummary.agreedAmount')}</Text>
                 <Text style={styles.summaryValue}>$500.00 USD</Text>
               </View>
               <View style={styles.summaryRow}>
                 <View style={styles.summaryLabelRow}>
-                  <Text style={styles.summaryLabel}>Tarifa WORKNEX (5%)</Text>
+                  <Text style={styles.summaryLabel}>{t('projectSummary.feeLabel')}</Text>
                   <TouchableOpacity>
-                    <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} />
+                    <Ionicons name="information-circle-outline" size={scale(18)} color={colors.textMuted} />
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.summaryValue}>$25.00 USD</Text>
               </View>
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Protección de Pago</Text>
-                <Text style={styles.summaryValueGreen}>INCLUIDA</Text>
+                <Text style={styles.summaryLabel}>{t('projectSummary.paymentProtection')}</Text>
+                <Text style={styles.summaryValueGreen}>{t('projectSummary.included')}</Text>
               </View>
             </View>
 
             <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Total a Pagar</Text>
+              <Text style={styles.totalLabel}>{t('projectSummary.totalPay')}</Text>
               <Text style={styles.totalValue}>$525.00 USD</Text>
             </View>
 
             <View style={styles.guaranteeBanner}>
-              <Ionicons name="shield-checkmark" size={24} color={colors.primary} />
+              <Ionicons name="shield-checkmark" size={scale(24)} color={colors.primary} />
               <Text style={styles.guaranteeText}>
-                Tu pago se mantiene seguro en depósito hasta que apruebes el trabajo.{' '}
-                <Text style={styles.guaranteeBold}>Garantía WORKNEX™</Text>.
+                {t('projectSummary.guarantee')}{' '}
+                <Text style={styles.guaranteeBold}>{t('projectSummary.guaranteeBold')}</Text>.
               </Text>
             </View>
+          </View>
         </ScrollView>
 
         <View style={styles.footer}>
-          <ActionButton title="Confirmar y Activar Proyecto" onPress={handleConfirm} />
+          <ActionButton title={t('projectSummary.confirm')} onPress={handleConfirm} />
           <TouchableOpacity style={styles.cancelBtn} onPress={() => navigation.goBack()}>
-            <Text style={styles.cancelText}>Cancelar</Text>
+            <Text style={styles.cancelText}>{t('projectSummary.cancel')}</Text>
           </TouchableOpacity>
         </View>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
-  modal: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    width: '100%',
-    maxHeight: '85%',
-    shadowColor: colors.black,
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  dragHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.greyLight,
-    alignSelf: 'center',
-    marginTop: 12,
-    marginBottom: 8,
-  },
-  header: {
-    paddingHorizontal: rspacing.screen,
-    paddingVertical: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.greyBorder,
-  },
-  headerTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.xl,
-    color: colors.textDark,
-    textAlign: 'center',
-  },
-  scroll: { flex: 1 },
-  scrollContent: { padding: rspacing.lg },
-  sectionTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-    marginBottom: 12,
-  },
-  deliverablesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: rspacing.lg,
-  },
-  deliverableTag: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: colors.greyBorder,
-  },
-  deliverableText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: 13,
-    color: colors.textDark,
-  },
-  summarySection: {
-    marginBottom: 20,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  summaryLabel: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.md,
-    color: colors.textLight,
-  },
-  summaryLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  summaryValue: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-  },
-  summaryValueGreen: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.green,
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.greyBorder,
-    marginBottom: 12,
-  },
-  totalLabel: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.lg,
-    color: colors.textDark,
-  },
-  totalValue: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 20,
-    color: colors.primary,
-  },
-  guaranteeBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    backgroundColor: colors.greyBorder,
-    borderRadius: scale(12),
-    padding: 16,
-    marginTop: 8,
-  },
-  guaranteeText: {
-    flex: 1,
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.sm,
-    color: colors.textLight,
-    lineHeight: 18,
-  },
-  guaranteeBold: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.sm,
-    color: colors.primary,
-  },
-  footer: {
-    padding: rspacing.lg,
-    paddingTop: 16,
-    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
-    borderTopWidth: 1,
-    borderTopColor: colors.greyBorder,
-  },
-  cancelBtn: {
-    alignItems: 'center',
-    paddingVertical: 16,
-    marginTop: 8,
-  },
-  cancelText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-  },
-});

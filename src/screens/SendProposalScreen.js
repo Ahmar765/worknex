@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -10,16 +11,187 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ActionButton from '../components/ActionButton';
-import { colors, rspacing, rfonts, scale } from '../constants/theme';
+import { colors, scale } from '../constants/theme';
+import useResponsiveStyles from '../hooks/useResponsiveStyles';
 
 const MAX_CHARS = 2900;
 
+function createSendProposalStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  const columnMax = Math.min(layout.width - pad * 2, 600);
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: pad,
+      paddingVertical: rs.lg,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.greyBorder,
+    },
+    headerTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.textDark,
+      marginLeft: rs.md,
+    },
+    scroll: { flex: 1 },
+    scrollContent: { flexGrow: 1, alignItems: 'center', paddingBottom: scale(100) },
+    scrollColumn: { width: '100%', maxWidth: columnMax, alignSelf: 'center' },
+    projectName: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: scale(20),
+      color: colors.textDark,
+      marginTop: rs.lg,
+      marginBottom: rs.lg,
+    },
+    section: { marginBottom: scale(28) },
+    sectionTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.lg,
+      color: colors.textDark,
+      marginBottom: rs.sm,
+    },
+    sectionNote: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: scale(13),
+      color: colors.textLight,
+      lineHeight: scale(20),
+      marginTop: rs.sm,
+    },
+    amountInput: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: scale(24),
+      color: colors.textDark,
+      backgroundColor: colors.white,
+      borderWidth: 1,
+      borderColor: colors.greyBorder,
+      borderRadius: scale(12),
+      paddingHorizontal: rs.md,
+      paddingVertical: scale(14),
+    },
+    textArea: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.lg,
+      color: colors.textDark,
+      backgroundColor: colors.white,
+      borderWidth: 1,
+      borderColor: colors.greyBorder,
+      borderRadius: scale(12),
+      padding: rs.md,
+      minHeight: scale(120),
+      textAlignVertical: 'top',
+    },
+    charCount: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.sm,
+      color: colors.textMuted,
+      marginTop: rs.sm,
+    },
+    addBtn: {
+      alignSelf: 'flex-start',
+      paddingVertical: scale(10),
+      paddingHorizontal: rs.md,
+      borderRadius: scale(8),
+      backgroundColor: colors.primaryLightBg,
+      marginTop: rs.sm,
+    },
+    addBtnText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.primary,
+    },
+    milestoneRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+      marginTop: rs.md,
+      paddingVertical: rs.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.greyBorder,
+    },
+    milestoneTitleInput: {
+      flex: 1,
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.textDark,
+      paddingVertical: rs.sm,
+      paddingHorizontal: rs.sm,
+      backgroundColor: colors.white,
+      borderWidth: 1,
+      borderColor: colors.greyBorder,
+      borderRadius: scale(8),
+    },
+    milestoneInput: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textDark,
+      width: scale(100),
+      paddingVertical: rs.sm,
+      paddingHorizontal: rs.sm,
+      backgroundColor: colors.white,
+      borderWidth: 1,
+      borderColor: colors.greyBorder,
+      borderRadius: scale(8),
+    },
+    addAnother: {
+      marginTop: rs.sm,
+    },
+    addAnotherText: {
+      fontFamily: 'Quicksand_600SemiBold',
+      fontSize: rf.md,
+      color: colors.primary,
+    },
+    uploadArea: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+      padding: rs.lg,
+      borderWidth: 2,
+      borderColor: colors.greyBorder,
+      borderStyle: 'dashed',
+      borderRadius: scale(12),
+      marginTop: rs.sm,
+    },
+    uploadText: {
+      flex: 1,
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textLight,
+    },
+    fileRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: rs.sm,
+      marginTop: rs.sm,
+      paddingVertical: rs.sm,
+    },
+    fileName: {
+      flex: 1,
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textDark,
+    },
+    footer: {
+      padding: rs.lg,
+      paddingBottom: scale(32),
+      backgroundColor: colors.white,
+      borderTopWidth: 1,
+      borderTopColor: colors.greyBorder,
+    },
+  });
+}
+
 export default function SendProposalScreen({ navigation, route }) {
+  const { t } = useTranslation();
+  const { styles } = useResponsiveStyles(createSendProposalStyles);
   const [amount, setAmount] = useState('');
   const [coverLetter, setCoverLetter] = useState('');
-  const [milestones, setMilestones] = useState([{ title: 'Diseño UI', amount: '' }]);
+  const [milestones, setMilestones] = useState([{ title: '', amount: '' }]);
   const [attachments, setAttachments] = useState(['Portfolio_2023.pdf']);
-  const projectName = route?.params?.projectName || 'Desarrollo de App E-commerce';
+  const projectName = route?.params?.projectName || t('sendProposal.defaultProject');
 
   const addMilestone = () => {
     setMilestones([...milestones, { title: '', amount: '' }]);
@@ -37,9 +209,9 @@ export default function SendProposalScreen({ navigation, route }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={colors.textDark} />
+          <Ionicons name="chevron-back" size={scale(24)} color={colors.textDark} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Enviar Propuesta</Text>
+        <Text style={styles.headerTitle}>{t('sendProposal.title')}</Text>
       </View>
 
       <ScrollView
@@ -47,265 +219,97 @@ export default function SendProposalScreen({ navigation, route }) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.projectName}>{projectName}</Text>
+        <View style={styles.scrollColumn}>
+          <Text style={styles.projectName}>{projectName}</Text>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            ¿Cuál es el monto total de tu propuesta?
-          </Text>
-          <TextInput
-            style={styles.amountInput}
-            value={amount}
-            onChangeText={setAmount}
-            placeholder="0.00"
-            placeholderTextColor={colors.textMuted}
-            keyboardType="decimal-pad"
-          />
-          <Text style={styles.sectionNote}>
-            Las comisiones del cliente se descuentan directamente con el cliente.
-          </Text>
-        </View>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('sendProposal.amountQuestion')}</Text>
+            <TextInput
+              style={styles.amountInput}
+              value={amount}
+              onChangeText={setAmount}
+              placeholder="0.00"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="decimal-pad"
+            />
+            <Text style={styles.sectionNote}>{t('sendProposal.amountNote')}</Text>
+          </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Carta de Presentación</Text>
-          <TextInput
-            style={styles.textArea}
-            value={coverLetter}
-            onChangeText={setCoverLetter}
-            placeholder="Describe tu experiencia, tu enfoque y por qué tu propuesta se ajusta a esta solicitud."
-            placeholderTextColor={colors.textMuted}
-            multiline
-            numberOfLines={6}
-            maxLength={MAX_CHARS}
-          />
-          <Text style={styles.charCount}>{coverLetter.length}/{MAX_CHARS}</Text>
-        </View>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('sendProposal.coverTitle')}</Text>
+            <TextInput
+              style={styles.textArea}
+              value={coverLetter}
+              onChangeText={setCoverLetter}
+              placeholder={t('sendProposal.coverPlaceholder')}
+              placeholderTextColor={colors.textMuted}
+              multiline
+              numberOfLines={6}
+              maxLength={MAX_CHARS}
+            />
+            <Text style={styles.charCount}>{coverLetter.length}/{MAX_CHARS}</Text>
+          </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Hitos del Proyecto</Text>
-          <Text style={styles.sectionNote}>
-            Opcional. Puedes proponer etapas, fases o hitos para estructurar el
-            desarrollo del servicio.
-          </Text>
-          <TouchableOpacity style={styles.addBtn} onPress={addMilestone}>
-            <Text style={styles.addBtnText}>Agregar</Text>
-          </TouchableOpacity>
-          {milestones.map((m, i) => (
-            <View key={i} style={styles.milestoneRow}>
-              <TextInput
-                style={styles.milestoneTitleInput}
-                value={m.title}
-                onChangeText={(t) => {
-                  const next = [...milestones];
-                  next[i].title = t;
-                  setMilestones(next);
-                }}
-                placeholder="Nombre del hito"
-                placeholderTextColor={colors.textMuted}
-              />
-              <TextInput
-                style={styles.milestoneInput}
-                value={m.amount}
-                onChangeText={(t) => {
-                  const next = [...milestones];
-                  next[i].amount = t;
-                  setMilestones(next);
-                }}
-                placeholder="Monto"
-                placeholderTextColor={colors.textMuted}
-                keyboardType="decimal-pad"
-              />
-            </View>
-          ))}
-          <TouchableOpacity style={styles.addAnother} onPress={addMilestone}>
-            <Text style={styles.addAnotherText}>Añadir otro hito</Text>
-          </TouchableOpacity>
-        </View>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('sendProposal.milestonesTitle')}</Text>
+            <Text style={styles.sectionNote}>{t('sendProposal.milestonesNote')}</Text>
+            <TouchableOpacity style={styles.addBtn} onPress={addMilestone}>
+              <Text style={styles.addBtnText}>{t('sendProposal.add')}</Text>
+            </TouchableOpacity>
+            {milestones.map((m, i) => (
+              <View key={i} style={styles.milestoneRow}>
+                <TextInput
+                  style={styles.milestoneTitleInput}
+                  value={m.title}
+                  onChangeText={(val) => {
+                    const next = [...milestones];
+                    next[i].title = val;
+                    setMilestones(next);
+                  }}
+                  placeholder={t('sendProposal.milestoneName')}
+                  placeholderTextColor={colors.textMuted}
+                />
+                <TextInput
+                  style={styles.milestoneInput}
+                  value={m.amount}
+                  onChangeText={(val) => {
+                    const next = [...milestones];
+                    next[i].amount = val;
+                    setMilestones(next);
+                  }}
+                  placeholder={t('sendProposal.amount')}
+                  placeholderTextColor={colors.textMuted}
+                  keyboardType="decimal-pad"
+                />
+              </View>
+            ))}
+            <TouchableOpacity style={styles.addAnother} onPress={addMilestone}>
+              <Text style={styles.addAnotherText}>{t('sendProposal.addAnotherMilestone')}</Text>
+            </TouchableOpacity>
+          </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Adjuntos</Text>
-          <TouchableOpacity style={styles.uploadArea}>
-            <Ionicons name="document-attach-outline" size={32} color={colors.primary} />
-            <Text style={styles.uploadText}>
-              Adjuntar materiales de apoyo (portafolio, propuesta técnica, referencias).
-            </Text>
-          </TouchableOpacity>
-          {attachments.map((file, i) => (
-            <View key={i} style={styles.fileRow}>
-              <Ionicons name="document" size={20} color={colors.textLight} />
-              <Text style={styles.fileName}>{file}</Text>
-              <TouchableOpacity onPress={() => removeAttachment(i)}>
-                <Ionicons name="close-circle" size={22} color={colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-          ))}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('sendProposal.attachments')}</Text>
+            <TouchableOpacity style={styles.uploadArea}>
+              <Ionicons name="document-attach-outline" size={scale(32)} color={colors.primary} />
+              <Text style={styles.uploadText}>{t('sendProposal.uploadHint')}</Text>
+            </TouchableOpacity>
+            {attachments.map((file, i) => (
+              <View key={i} style={styles.fileRow}>
+                <Ionicons name="document" size={scale(20)} color={colors.textLight} />
+                <Text style={styles.fileName}>{file}</Text>
+                <TouchableOpacity onPress={() => removeAttachment(i)}>
+                  <Ionicons name="close-circle" size={scale(22)} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <ActionButton title="Enviar Propuesta" onPress={handleSubmit} />
+        <ActionButton title={t('sendProposal.submit')} onPress={handleSubmit} />
       </View>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: rspacing.screen,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.greyBorder,
-  },
-  headerTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.xl,
-    color: colors.textDark,
-    marginLeft: 16,
-  },
-  scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: rspacing.screen, paddingBottom: scale(100) },
-  projectName: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 20,
-    color: colors.textDark,
-    marginTop: 20,
-    marginBottom: rspacing.lg,
-  },
-  section: { marginBottom: 28 },
-  sectionTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: rfonts.lg,
-    color: colors.textDark,
-    marginBottom: 12,
-  },
-  sectionNote: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 13,
-    color: colors.textLight,
-    lineHeight: 20,
-    marginTop: 8,
-  },
-  amountInput: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: 24,
-    color: colors.textDark,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-    borderRadius: scale(12),
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  textArea: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.lg,
-    color: colors.textDark,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-    borderRadius: scale(12),
-    padding: 16,
-    minHeight: 120,
-    textAlignVertical: 'top',
-  },
-  charCount: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.sm,
-    color: colors.textMuted,
-    marginTop: 8,
-  },
-  addBtn: {
-    alignSelf: 'flex-start',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: colors.primaryLightBg,
-    marginTop: 12,
-  },
-  addBtnText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.primary,
-  },
-  milestoneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginTop: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.greyBorder,
-  },
-  milestoneTitleInput: {
-    flex: 1,
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-    borderRadius: 8,
-  },
-  milestoneInput: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-    width: 100,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.greyBorder,
-    borderRadius: 8,
-  },
-  addAnother: {
-    marginTop: 12,
-  },
-  addAnotherText: {
-    fontFamily: 'Quicksand_600SemiBold',
-    fontSize: rfonts.md,
-    color: colors.primary,
-  },
-  uploadArea: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: rspacing.lg,
-    borderWidth: 2,
-    borderColor: colors.greyBorder,
-    borderStyle: 'dashed',
-    borderRadius: scale(12),
-    marginTop: 8,
-  },
-  uploadText: {
-    flex: 1,
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.md,
-    color: colors.textLight,
-  },
-  fileRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginTop: 12,
-    paddingVertical: 8,
-  },
-  fileName: {
-    flex: 1,
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: rfonts.md,
-    color: colors.textDark,
-  },
-  footer: {
-    padding: rspacing.lg,
-    paddingBottom: 32,
-    backgroundColor: colors.white,
-    borderTopWidth: 1,
-    borderTopColor: colors.greyBorder,
-  },
-});

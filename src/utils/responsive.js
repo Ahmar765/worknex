@@ -1,50 +1,65 @@
 import { Dimensions, useWindowDimensions, PixelRatio } from 'react-native';
 
 const BASE_WIDTH = 375;
-const { width: WIDTH, height: HEIGHT } = Dimensions.get('window');
 
-const scaleFactor = Math.min(WIDTH / BASE_WIDTH, 1.4);
+function getWindow() {
+  return Dimensions.get('window');
+}
+
+function getScaleFactor() {
+  const { width } = getWindow();
+  const raw = width / BASE_WIDTH;
+  return Math.min(Math.max(raw, 0.78), 1.45);
+}
 
 /**
- * Scale value by screen width (base 375)
+ * Scale value by current screen width (base 375). Re-reads dimensions each call (rotation-safe).
  */
 export const scale = (size) =>
-  Math.round(PixelRatio.roundToNearestPixel(size * scaleFactor));
+  Math.round(PixelRatio.roundToNearestPixel(size * getScaleFactor()));
 
 /**
- * Scale font size (capped at 1.2x)
+ * Scale font size (capped at 1.2x relative to scale factor)
  */
 export const fontScale = (size) =>
-  Math.round(size * Math.min(scaleFactor, 1.2));
+  Math.round(size * Math.min(getScaleFactor(), 1.2));
 
 /**
- * Width percentage
+ * Width percentage of current window
  */
-export const wp = (pct) =>
-  Math.round(PixelRatio.roundToNearestPixel((WIDTH * pct) / 100));
+export const wp = (pct) => {
+  const { width } = getWindow();
+  return Math.round(PixelRatio.roundToNearestPixel((width * pct) / 100));
+};
 
 /**
- * Height percentage
+ * Height percentage of current window
  */
-export const hp = (pct) =>
-  Math.round(PixelRatio.roundToNearestPixel((HEIGHT * pct) / 100));
+export const hp = (pct) => {
+  const { height } = getWindow();
+  return Math.round(PixelRatio.roundToNearestPixel((height * pct) / 100));
+};
 
 export const rs = scale;
 export const fs = fontScale;
 
-export const dimensions = {
-  width: WIDTH,
-  height: HEIGHT,
-  isSmallDevice: WIDTH < 360,
-  isLargeDevice: WIDTH >= 414,
-};
+export function getDimensionsSnapshot() {
+  const { width, height } = getWindow();
+  return {
+    width,
+    height,
+    isSmallDevice: width < 360,
+    isLargeDevice: width >= 414,
+    isTablet: width >= 600,
+  };
+}
 
 /**
- * Hook for dynamic dimension updates (e.g. rotation)
+ * Hook for layout that must track rotation / split-screen (preferred for screens).
  */
 export function useResponsive() {
   const { width, height } = useWindowDimensions();
-  const sf = Math.min(width / BASE_WIDTH, 1.4);
+  const sf = Math.min(Math.max(width / BASE_WIDTH, 0.78), 1.45);
 
   return {
     width,
@@ -55,5 +70,6 @@ export function useResponsive() {
     hp: (pct) => Math.round((height * pct) / 100),
     isSmallDevice: width < 360,
     isLargeDevice: width >= 414,
+    isTablet: width >= 600,
   };
 }

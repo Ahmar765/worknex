@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -9,28 +10,194 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ActionButton from '../components/ActionButton';
-import { colors, rspacing } from '../constants/theme';
+import LanguageHeaderButton from '../components/LanguageHeaderButton';
+import ScreenBackground from '../components/ScreenBackground';
+import useResponsiveLayout from '../hooks/useResponsiveLayout';
+import { colors, scale, shadows } from '../constants/theme';
 
-const IDENTITY_OPTIONS = [
-  {
-    id: 'natural',
-    icon: 'person',
-    iconColor: colors.primary,
-    title: 'Persona Natural',
-    description:
-      'Operas como individuo, ya sea solicitando u ofreciendo soluciones profesionales.',
-  },
-  {
-    id: 'company',
-    icon: 'business',
-    iconColor: colors.textMuted,
-    title: 'Empresa',
-    description:
-      'Operas en nombre de una empresa, firma o proveedor de servicios que ofrece servicios, productos o soluciones.',
-  },
-];
+function createStyles(layout) {
+  const rs = layout.rspacing;
+  const rf = layout.rfonts;
+  const pad = layout.screenPadding;
+  return StyleSheet.create({
+    safe: {
+      flex: 1,
+      backgroundColor: colors.gradientBottom,
+    },
+    header: {
+      paddingHorizontal: pad,
+      paddingVertical: rs.md,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: 'rgba(0, 123, 255, 0.08)',
+      ...shadows.header,
+    },
+    headerTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: scale(8),
+    },
+    backBtn: {
+      padding: scale(4),
+      marginLeft: -scale(4),
+    },
+    headerTitle: {
+      flex: 1,
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.logoNavy,
+    },
+    langInHeader: {
+      marginRight: 0,
+    },
+    progressDots: {
+      flexDirection: 'row',
+      gap: scale(8),
+      marginTop: scale(12),
+    },
+    progressDot: {
+      width: scale(8),
+      height: scale(8),
+      borderRadius: scale(4),
+      backgroundColor: colors.greyLight,
+    },
+    progressDotActive: {
+      width: scale(28),
+      backgroundColor: colors.primary,
+      shadowColor: colors.primary,
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.45,
+      shadowRadius: 6,
+      elevation: 3,
+    },
+    content: {
+      flex: 1,
+    },
+    contentContainer: {
+      paddingHorizontal: pad,
+      paddingTop: rs.xl,
+      paddingBottom: rs.lg,
+      maxWidth: layout.isTablet ? layout.maxContentWidth + pad * 2 : undefined,
+      alignSelf: 'center',
+      width: '100%',
+    },
+    title: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: scale(26),
+      color: colors.logoNavy,
+      marginBottom: rs.sm,
+    },
+    subtitle: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.lg,
+      color: colors.textLight,
+      marginBottom: rs.xl,
+      lineHeight: scale(24),
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: scale(18),
+      padding: rs.lg,
+      marginBottom: rs.md,
+      borderWidth: 2,
+      borderColor: colors.greyBorder,
+      ...shadows.card,
+      maxWidth: layout.maxContentWidth,
+      alignSelf: 'center',
+      width: '100%',
+    },
+    cardSelected: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryLightBg,
+      ...shadows.cardHover,
+    },
+    cardContent: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+    },
+    iconWrapper: {
+      width: scale(56),
+      height: scale(56),
+      borderRadius: scale(12),
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: rs.md,
+    },
+    cardText: {
+      flex: 1,
+    },
+    cardTitle: {
+      fontFamily: 'Quicksand_700Bold',
+      fontSize: rf.xl,
+      color: colors.textDark,
+      marginBottom: scale(8),
+    },
+    cardDescription: {
+      fontFamily: 'Quicksand_500Medium',
+      fontSize: rf.md,
+      color: colors.textLight,
+      lineHeight: scale(20),
+    },
+    checkCircle: {
+      width: scale(24),
+      height: scale(24),
+      borderRadius: scale(12),
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    radioOuter: {
+      width: scale(24),
+      height: scale(24),
+      borderRadius: scale(12),
+      borderWidth: 2,
+      borderColor: colors.greyLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    radioInner: {
+      width: scale(12),
+      height: scale(12),
+      borderRadius: scale(6),
+      backgroundColor: 'transparent',
+    },
+    footer: {
+      padding: rs.lg,
+      paddingBottom: scale(32),
+      paddingHorizontal: pad,
+    },
+    button: {
+      width: '100%',
+      maxWidth: layout.maxContentWidth,
+      alignSelf: 'center',
+    },
+  });
+}
 
 export default function RegistrationIdentityScreen({ navigation, route }) {
+  const { t } = useTranslation();
+  const layout = useResponsiveLayout();
+  const styles = useMemo(() => createStyles(layout), [layout.width, layout.height]);
+
+  const IDENTITY_OPTIONS = useMemo(
+    () => [
+      {
+        id: 'natural',
+        icon: 'person',
+        iconColor: colors.primary,
+        title: t('registration.naturalTitle'),
+        description: t('registration.naturalDesc'),
+      },
+      {
+        id: 'company',
+        icon: 'business',
+        iconColor: colors.textMuted,
+        title: t('registration.companyTitle'),
+        description: t('registration.companyDesc'),
+      },
+    ],
+    [t],
+  );
   const [selectedId, setSelectedId] = useState('natural');
   const role = route?.params?.role || 'request';
 
@@ -43,205 +210,88 @@ export default function RegistrationIdentityScreen({ navigation, route }) {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={colors.textDark} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Registro</Text>
-        <View style={styles.progressDots}>
-          {[1, 2, 3].map((i) => (
-            <View
-              key={i}
-              style={[styles.progressDot, i === 1 && styles.progressDotActive]}
-            />
-          ))}
-        </View>
-      </View>
-
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.title}>Tipo de Identidad</Text>
-        <Text style={styles.subtitle}>
-          Selecciona cómo deseas registrarte en WORKNEX.
-        </Text>
-
-        {IDENTITY_OPTIONS.map((option) => {
-          const isSelected = selectedId === option.id;
-          return (
-            <TouchableOpacity
-              key={option.id}
-              style={[
-                styles.card,
-                isSelected && styles.cardSelected,
-              ]}
-              onPress={() => setSelectedId(option.id)}
-              activeOpacity={0.8}
-            >
-              <View style={styles.cardContent}>
-                <View
-                  style={[
-                    styles.iconWrapper,
-                    { backgroundColor: isSelected ? `${colors.primary}20` : `${colors.textMuted}20` },
-                  ]}
-                >
-                  <Ionicons
-                    name={option.icon}
-                    size={32}
-                    color={isSelected ? colors.primary : colors.textMuted}
-                  />
-                </View>
-                <View style={styles.cardText}>
-                  <Text style={styles.cardTitle}>{option.title}</Text>
-                  <Text style={styles.cardDescription}>{option.description}</Text>
-                </View>
-                {isSelected ? (
-                  <View style={styles.checkCircle}>
-                    <Ionicons name="checkmark" size={16} color={colors.white} />
-                  </View>
-                ) : (
-                  <View style={styles.radioOuter}>
-                    <View style={styles.radioInner} />
-                  </View>
-                )}
-              </View>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenBackground>
+        <View style={styles.header}>
+          <View style={styles.headerTopRow}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+              <Ionicons name="chevron-back" size={scale(24)} color={colors.textDark} />
             </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {t('registration.headerTitle')}
+            </Text>
+            <LanguageHeaderButton style={styles.langInHeader} />
+          </View>
+          <View style={styles.progressDots}>
+            {[1, 2, 3].map((i) => (
+              <View
+                key={i}
+                style={[styles.progressDot, i === 1 && styles.progressDotActive]}
+              />
+            ))}
+          </View>
+        </View>
 
-      <View style={styles.footer}>
-        <ActionButton
-          title="Continuar →"
-          onPress={handleContinue}
-          style={styles.button}
-        />
-      </View>
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.title}>{t('registration.identityTitle')}</Text>
+          <Text style={styles.subtitle}>{t('registration.identitySubtitle')}</Text>
+
+          {IDENTITY_OPTIONS.map((option) => {
+            const isSelected = selectedId === option.id;
+            return (
+              <TouchableOpacity
+                key={option.id}
+                style={[
+                  styles.card,
+                  isSelected && styles.cardSelected,
+                ]}
+                onPress={() => setSelectedId(option.id)}
+                activeOpacity={0.8}
+              >
+                <View style={styles.cardContent}>
+                  <View
+                    style={[
+                      styles.iconWrapper,
+                      { backgroundColor: isSelected ? `${colors.primary}20` : `${colors.textMuted}20` },
+                    ]}
+                  >
+                    <Ionicons
+                      name={option.icon}
+                      size={scale(32)}
+                      color={isSelected ? colors.primary : colors.textMuted}
+                    />
+                  </View>
+                  <View style={styles.cardText}>
+                    <Text style={styles.cardTitle}>{option.title}</Text>
+                    <Text style={styles.cardDescription}>{option.description}</Text>
+                  </View>
+                  {isSelected ? (
+                    <View style={styles.checkCircle}>
+                      <Ionicons name="checkmark" size={scale(16)} color={colors.white} />
+                    </View>
+                  ) : (
+                    <View style={styles.radioOuter}>
+                      <View style={styles.radioInner} />
+                    </View>
+                  )}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <ActionButton
+            title={t('registration.continue')}
+            onPress={handleContinue}
+            style={styles.button}
+          />
+        </View>
+      </ScreenBackground>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    paddingHorizontal: rspacing.screen,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.greyBorder,
-  },
-  headerTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 18,
-    color: colors.textDark,
-    marginTop: 8,
-  },
-  progressDots: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 12,
-  },
-  progressDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.greyLight,
-  },
-  progressDotActive: {
-    width: 24,
-    backgroundColor: colors.primary,
-  },
-  content: {
-    flex: 1,
-  },
-  contentContainer: {
-    paddingHorizontal: rspacing.screen,
-    paddingTop: 32,
-    paddingBottom: 24,
-  },
-  title: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 24,
-    color: colors.textDark,
-    marginBottom: 12,
-  },
-  subtitle: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 16,
-    color: colors.textLight,
-    marginBottom: 32,
-  },
-  card: {
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    borderWidth: 2,
-    borderColor: colors.greyBorder,
-  },
-  cardSelected: {
-    borderColor: colors.primary,
-  },
-  cardContent: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  iconWrapper: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  cardText: {
-    flex: 1,
-  },
-  cardTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 18,
-    color: colors.textDark,
-    marginBottom: 8,
-  },
-  cardDescription: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 14,
-    color: colors.textLight,
-    lineHeight: 20,
-  },
-  checkCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioOuter: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colors.greyLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: 'transparent',
-  },
-  footer: {
-    padding: 24,
-    paddingBottom: 32,
-  },
-  button: {
-    width: '100%',
-  },
-});
